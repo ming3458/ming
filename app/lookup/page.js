@@ -2,16 +2,20 @@
 
 import { useState } from 'react';
 import OrderDetail from '../../components/OrderDetail';
-import { findOrder } from '../../lib/logic';
-import { loadDb } from '../../lib/db-local';
 
 export default function LookupPage() {
   const [result, setResult] = useState(undefined);
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    setResult(findOrder(loadDb(), f.get('id'), f.get('phone')) ?? null);
+    const res = await fetch('/api/orders/lookup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: f.get('id'), phone: f.get('phone') }),
+    });
+    const body = await res.json();
+    setResult(body.order ?? null);
   };
 
   return (

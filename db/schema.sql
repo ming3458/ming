@@ -69,3 +69,13 @@ create table if not exists product_sales (
   product_code   text primary key references products(code),
   sold_out       boolean not null default false
 );
+
+-- 상품 시드 (lib/config.js와 동일하게 유지. 변경 시 함께 수정)
+insert into products (code, name, price, special_price, special_label, description, image_path, per_person) values
+  ('CAKE_A', '다크체리 쇼콜라 케이크', 165000, null, null,
+   '진한 초콜릿과 상큼한 다크체리가 조화롭게 어우러진 케이크.', '/images/cake-a.png', 1),
+  ('CAKE_B', '레드벨벳 루미너스 레드', 243000, null, null,
+   '은은한 코코아 풍미와 부드러운 크림이 어우러진 레드벨벳 케이크.', '/images/cake-b.png', 1),
+  ('CAKE_C', '화이트스완', 324000, 240000, '[HAPPY EVE DAY] 12월 24일 출생자 한정 240,000원',
+   '새하얀 크림과 섬세한 장식이 돋보이는 케이크.', '/images/cake-c.png', 1)
+on conflict (code) do nothing;

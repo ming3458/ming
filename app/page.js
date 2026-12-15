@@ -2,29 +2,26 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { CONFIG } from '../lib/config';
-import { won, fmtDate, promoActive, priceLine, remaining } from '../lib/logic';
-import { loadDb } from '../lib/db-local';
+import { won, fmtDate, priceLine } from '../lib/logic';
 
 export default function HomePage() {
-  const [db, setDb] = useState(null);
-  useEffect(() => { setDb(loadDb()); }, []);
-  if (!db) return null;
+  const [data, setData] = useState(null);
 
-  const now = Date.now();
-  const on = promoActive(now);
-  const end = new Date(CONFIG.promo.end).toLocaleString('ko-KR', {
-    timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short',
-  });
+  useEffect(() => {
+    fetch('/api/products', { cache: 'no-store' }).then((r) => r.json()).then(setData);
+  }, []);
+
+  if (!data) return null;
+  const { products, promo, pickupDates } = data;
 
   let banner;
-  if (now < Date.parse(CONFIG.promo.start)) {
+  if (promo.phase === 'upcoming') {
     banner = <div className="banner">사전예약 오픈 예정입니다.</div>;
-  } else if (on) {
+  } else if (promo.phase === 'active') {
     banner = (
       <div className="banner">
-        <b>{CONFIG.promo.name}</b><br />
-        {end}까지 접수된 A·B·C 상품에 한해 20% 할인이 적용됩니다.
+        <b>{promo.name}</b><br />
+        {promo.endLabel}까지 접수된 A·B·C 상품에 한해 20% 할인이 적용됩니다.
       </div>
     );
   } else {
@@ -34,9 +31,8 @@ export default function HomePage() {
   return (
     <>
       {banner}
-      {CONFIG.products.map((p) => {
-        const sold = remaining(db, p.code) <= 0;
-        const discounted = on && CONFIG.promo.targets.includes(p.code);
+      {products.map((p) => {
+        const discounted = promo.phase === 'active' && promo.targets.includes(p.code);
         return (
           <div className="card" key={p.code}>
             <img className="thumb" src={p.image} alt={p.name} />
@@ -54,15 +50,13 @@ export default function HomePage() {
               )}
             </p>
             {p.special && <p className="notice">{p.special.label} (체크 시 적용)</p>}
-            {sold
+            {p.soldOut
               ? <span className="badge">판매 중지</span>
               : <Link className="btn" href={`/reserve/${p.code}`}>예약하기</Link>}
           </div>
         );
       })}
-      <p className="notice">
-        픽업 날짜: {CONFIG.pickupDates.map(fmtDate).join(', ')} (결정 필요)
-      </p>
+      <p className="notice">픽업 날짜: {pickupDates.map(fmtDate).join(', ')} (결정 필요)</p>
     </>
   );
 }

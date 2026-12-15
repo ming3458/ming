@@ -3,14 +3,12 @@
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { CONFIG } from '../../../lib/config';
-import { won, product, priceLine, remaining, createReservation } from '../../../lib/logic';
-import { loadDb, saveDb } from '../../../lib/db-local';
+import { won, priceLine } from '../../../lib/logic';
 
 const INITIAL = {
   qty: '1',
-  pickupDate: CONFIG.pickupDates[0],
-  pickupSlot: CONFIG.slots[0],
+  pickupDate: '',
+  pickupSlot: '',
   name: '',
   phone: '',
   consent: false,
@@ -21,14 +19,22 @@ const INITIAL = {
 export default function ReservePage() {
   const { code } = useParams();
   const router = useRouter();
-  const [db, setDb] = useState(null);
+  const [data, setData] = useState(null);
   const [form, setForm] = useState(INITIAL);
   const [errors, setErrors] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => { setDb(loadDb()); }, []);
+  useEffect(() => {
+    fetch('/api/products', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => {
+        setData(d);
+        setForm((f) => ({ ...f, pickupDate: d.pickupDates[0], pickupSlot: d.slots[0] }));
+      });
+  }, []);
 
-  const p = product(code);
-  if (!db) return null;
+  if (!data) return null;
+  const p = data.products.find((x) => x.code === code);
 
   if (!p) {
     return (
@@ -39,7 +45,7 @@ export default function ReservePage() {
     );
   }
 
-  if (remaining(db, p.code) <= 0) {
+  if (p.soldOut) {
     return (
       <div className="card">
         <h2>{p.name}</h2>
@@ -54,18 +60,28 @@ export default function ReservePage() {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
+  // 화면 표시용 미리보기. 실제 금액은 서버에서 다시 계산합니다.
   const line = priceLine(p.code, Number(form.qty), { special: form.special });
-  const qtyMax = Math.min(p.perPerson, CONFIG.maxPerOrder);
+  const qtyMax = Math.min(p.perPerson, data.maxPerOrder);
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    const result = createReservation(loadDb(), { ...form, productCode: p.code });
-    if (result.errors) {
-      setErrors(result.errors);
+    setSubmitting(true);
+    setErrors([]);
+    const res = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...form, productCode: p.code }),
+    });
+    const body = await res.json();
+    setSubmitting(false);
+
+    if (!res.ok) {
+      setErrors(body.errors || ['예약에 실패했습니다.']);
       return;
     }
-    saveDb(result.db);
-    router.push(`/done/${result.order.id}`);
+    sessionStorage.setItem('last-order', JSON.stringify(body.order));
+    router.push(`/done/${body.order.id}`);
   };
 
   return (
@@ -100,13 +116,13 @@ export default function ReservePage() {
           <div>
             <label>픽업 날짜</label>
             <select value={form.pickupDate} onChange={set('pickupDate')}>
-              {CONFIG.pickupDates.map((d) => <option key={d} value={d}>{d}</option>)}
+              {data.pickupDates.map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
           </div>
           <div>
             <label>픽업 시간대</label>
             <select value={form.pickupSlot} onChange={set('pickupSlot')}>
-              {CONFIG.slots.map((s) => <option key={s}>{s}</option>)}
+              {data.slots.map((s) => <option key={s}>{s}</option>)}
             </select>
           </div>
         </div>
@@ -145,7 +161,9 @@ export default function ReservePage() {
 
         <p className="notice">결제 방식과 취소 정책이 확정되기 전이므로 '예약 접수' 상태로 저장됩니다.</p>
         {errors.length > 0 && <p className="err">{errors.join(' ')}</p>}
-        <button className="btn" type="submit">예약 접수하기</button>
+        <button className="btn" type="submit" disabled={submitting}>
+          {submitting ? '접수 중...' : '예약 접수하기'}
+        </button>
       </form>
     </>
   );
