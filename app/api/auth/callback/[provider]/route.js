@@ -13,6 +13,13 @@ export async function GET(request, { params }) {
   const state = url.searchParams.get('state');
   const savedState = request.cookies.get('oauth_state')?.value;
 
+  // 사용자가 동의를 취소하면 제공자가 error 파라미터를 붙여 돌려보냅니다.
+  if (url.searchParams.get('error')) {
+    const res = NextResponse.redirect(`${base}/login?error=cancel`);
+    res.cookies.delete('oauth_state');
+    return res;
+  }
+
   if (!PROVIDERS[provider] || !code || !state || state !== savedState) {
     return NextResponse.redirect(`${base}/login?error=state`);
   }

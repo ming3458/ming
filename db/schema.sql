@@ -39,7 +39,8 @@ create table if not exists orders (
   customer_name   text not null,
   customer_phone  text not null,
   marketing_opt_in boolean not null default false,
-  status          text not null default '예약 접수',
+  status          text not null default '결제 대기',
+  access_token    text not null,
   created_at      timestamptz not null default now()
 );
 

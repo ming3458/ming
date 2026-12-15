@@ -80,8 +80,10 @@ export default function ReservePage() {
       setErrors(body.errors || ['예약에 실패했습니다.']);
       return;
     }
+    // 접근 토큰은 이 브라우저에만 보관합니다. 결제와 예약 상태 조회에 사용합니다.
     sessionStorage.setItem('last-order', JSON.stringify(body.order));
-    router.push(`/done/${body.order.id}`);
+    sessionStorage.setItem(`token:${body.order.id}`, body.accessToken);
+    router.push(`/pay/${body.order.id}`);
   };
 
   return (
