@@ -85,7 +85,7 @@ export default function PayPage() {
         amount: order.total,
         orderId: order.id,
         orderName: order.productName,
-        customerName: order.customerName,
+        customerName: order.name,
         successUrl: `${origin}/pay/success`,
         failUrl: `${origin}/pay/fail?orderId=${encodeURIComponent(order.id)}`,
       });

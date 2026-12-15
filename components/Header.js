@@ -19,6 +19,7 @@ export default function Header() {
       <nav>
         <Link href="/lookup">예약 조회</Link>
         {me === null && <Link href="/login">로그인</Link>}
+        {me && <Link href="/mypage">내 예약</Link>}
         {me && <a href="/api/auth/logout">로그아웃</a>}
         <Link href="/admin">관리자</Link>
       </nav>
