@@ -1,0 +1,9 @@
+{
+  "name": "bakery-preorder",
+  "version": "0.2.0",
+  "private": true,
+  "description": "아틀리에 드 수아 크리스마스 케이크 사전 예약 (정적 사이트 + Vercel 서버리스 API)",
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -8,8 +8,6 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
 ));
 
-const product = (code) => CONFIG.products.find((p) => p.code === code);
-
 const fmtDate = (iso) => {
   const [, m, d] = iso.split('-');
   return `${+m}월 ${+d}일`;

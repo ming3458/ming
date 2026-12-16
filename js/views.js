@@ -9,6 +9,7 @@ function discountText(o) {
   return '없음';
 }
 
+// 서버가 내려준 주문 정보(휴대폰 번호 제외)를 표로 보여줍니다.
 function orderDetail(o) {
   return `
 <table>
@@ -104,9 +105,9 @@ function reserve(code) {
     <p><label><input type="checkbox" name="consent" required>[필수] 개인정보 수집·이용 동의 (문구 placeholder)</label></p>
     <p><label><input type="checkbox" name="marketing">[선택] 마케팅 정보 수신 동의</label></p>
     <div id="sum" class="card"></div>
-    <p class="notice">결제 방식과 취소 정책이 확정되기 전이므로 '예약 접수' 상태로 저장됩니다.</p>
+    <p class="notice">결제를 완료해야 예약이 확정됩니다. 결제 전 주문은 15분 동안 수량을 잡아 둡니다.</p>
     <p class="err" id="err"></p>
-    <button class="btn" type="submit">예약 접수하기</button>
+    <button class="btn" type="submit" id="payBtn">결제하기</button>
   </form>`;
 }
 
@@ -124,19 +125,44 @@ function updateSum() {
 
   $('#sum').innerHTML = `
     <div class="row"><div>판매가 ${won(l.unit)} × ${qty}</div><div>할인 ${discText}</div></div>
-    <p class="price"><b>결제 예정 금액 ${won(l.total)}</b></p>`;
+    <p class="price"><b>결제 예정 금액 ${won(l.total)}</b></p>
+    <p class="notice">최종 금액은 서버에서 다시 계산됩니다.</p>`;
 }
 
+// 결제 완료 화면: 서버에서 주문 상태를 가져와 채웁니다 (route() 이후 loadDone()이 호출)
 function done(id) {
-  const o = load().orders.find((x) => x.id === id);
-  if (!o) return notFound();
-
-  return `<div class="card">
-    <h2>예약 접수가 완료되었습니다</h2>
-    <p class="notice">결제 완료가 아닌 '예약 접수' 상태입니다.</p>
-    ${orderDetail(o)}
-    <p class="notice">예약번호를 저장해 두세요. 예약 조회 메뉴에서 확인할 수 있습니다.</p>
+  return `<div class="card" id="done">
+    <h2>주문 결과를 확인하는 중입니다...</h2>
+    <p class="notice" id="doneErr"></p>
     <a class="btn ghost" href="#/">홈으로</a>
+  </div>`;
+}
+
+async function loadDone(id) {
+  const box = $('#done');
+  try {
+    const res = await fetch('/api/order-status?id=' + encodeURIComponent(id));
+    if (!res.ok) throw new Error('not found');
+    const o = await res.json();
+    const paid = o.status === '예약 접수';
+    box.innerHTML = `
+      <h2>${paid ? '예약이 완료되었습니다' : '예약 상태를 확인해 주세요'}</h2>
+      ${paid ? '' : '<p class="notice">결제가 확인되지 않았습니다. 예약 조회에서 상태를 확인해 주세요.</p>'}
+      ${orderDetail(o)}
+      <p class="notice">예약번호를 저장해 두세요. 예약 조회 메뉴에서 확인할 수 있습니다.</p>
+      <a class="btn ghost" href="#/">홈으로</a>`;
+  } catch {
+    box.innerHTML = `<h2>주문을 찾을 수 없습니다</h2><a class="btn ghost" href="#/">홈으로</a>`;
+  }
+}
+
+// 결제 실패·취소 화면. 토스가 failUrl에 붙여 준 message를 보여줍니다.
+function payfail(message) {
+  return `<div class="card">
+    <h2>결제가 완료되지 않았습니다</h2>
+    <p class="err">${esc(message || '결제 중 문제가 발생했습니다.')}</p>
+    <p class="notice">예약은 확정되지 않았습니다. 다시 시도해 주세요.</p>
+    <a class="btn ghost" href="#/">목록으로</a>
   </div>`;
 }
 
@@ -160,6 +186,8 @@ function admin() {
       <p class="notice">개발용 임시 인증입니다.</p></div>`;
   }
 
+  // 주의: 아래 목록은 아직 이 브라우저의 localStorage를 읽습니다.
+  // 결제 연동 후 예약은 서버에 저장되므로 관리자 화면은 서버 API로 바꿔야 합니다(다음 단계).
   const db = load();
   const act = active(db);
   const revenue = act.reduce((s, o) => s + o.total, 0);

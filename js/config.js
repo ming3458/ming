@@ -24,7 +24,12 @@ const CONFIG = {
   slotCapacity: 10, // 시간대별 최대 수량
   maxPerOrder: 5,   // 1회 최대 수량 (상품별 1인 한도가 더 우선 적용)
   adminPassword: 'change-me', // 개발용 임시 인증. 클라이언트 코드에 노출되므로 실서비스에서는 서버 인증 사용
+  // 토스페이먼츠 테스트 클라이언트 키(test_ck_...). 공개해도 되는 키이지만 개발자센터에서 발급받아 넣으세요. 시크릿 키는 여기에 넣지 않습니다.
+  tossClientKey: 'test_ck_c19EVxx1GCHt7ovsPrHmtOPy5iJLdra8eX',
 };
 
 const STATUSES = ['예약 접수', '준비 중', '픽업 가능', '픽업 완료', '취소', '환불 완료'];
 const KEY = 'bakery-preorder-v1';
+
+// 서버(api/)에서 require할 때만 실행됩니다. 브라우저에서는 무시됩니다.
+if (typeof module !== 'undefined') module.exports = { CONFIG, STATUSES };
