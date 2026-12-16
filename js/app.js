@@ -35,6 +35,8 @@ async function startPayment(form) {
     pickupSlot: f.get('pickupSlot'),
     name: f.get('name'),
     phone: f.get('phone'),
+    birthDate: f.get('birthDate'),
+    birthConsent: f.get('birthConsent') === 'on',
     consent: f.get('consent') === 'on',
     marketing: f.get('marketing') === 'on',
     special: f.get('special') === 'on',
@@ -138,6 +140,15 @@ app.addEventListener('change', (e) => {
       o.status = e.target.value;
       save(db);
       route();
+    }
+  }
+  if (e.target.id === 'specialCheck') {
+    // 특별가를 체크한 경우에만 생년월일 입력과 동의를 받습니다.
+    const on = e.target.checked;
+    const block = $('#birthBlock');
+    if (block) {
+      block.hidden = !on;
+      block.querySelectorAll('input').forEach((i) => { i.required = on; });
     }
   }
   if (e.target.id === 'qty' || e.target.id === 'specialCheck') updateSum();

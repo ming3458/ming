@@ -102,6 +102,18 @@ function reserve(code) {
       <div><label>예약자 이름</label><input name="name" required maxlength="20"></div>
       <div><label>휴대폰 번호</label><input name="phone" placeholder="010-0000-0000" required></div>
     </div>
+    <div id="birthBlock" hidden>
+      <div class="row">
+        <div><label>생년월일 (연도 포함)</label><input type="date" name="birthDate" min="1900-01-01" max="${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' })}"></div>
+      </div>
+      <p><label><input type="checkbox" name="birthConsent">[특별가 신청 시 필수] 생년월일 수집·이용 동의</label></p>
+      <div class="notice">
+        <p>· 수집 항목: 생년월일(연도 포함)</p>
+        <p>· 수집·이용 목적: 12월 24일 출생자 특별가 자격 확인</p>
+        <p>· 보유 기간: 주문 기록과 함께 보관하고, 보관 기간 [결정 필요] 경과 후 파기합니다. 거래기록은 전자상거래법에 따라 5년간 보관됩니다.</p>
+        <p>· 동의하지 않으셔도 예약할 수 있습니다. 다만 특별가는 적용되지 않고 정상가로 결제됩니다.</p>
+      </div>
+    </div>
     <p><label><input type="checkbox" name="consent" required>[필수] 개인정보 수집·이용 동의 (문구 placeholder)</label></p>
     <p><label><input type="checkbox" name="marketing">[선택] 마케팅 정보 수신 동의</label></p>
     <div id="sum" class="card"></div>

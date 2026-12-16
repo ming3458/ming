@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
     return send(res, 400, { errors: ['요청 형식이 올바르지 않습니다.'] });
   }
 
-  const result = createPendingOrder(body);
+  const result = await createPendingOrder(body);
   if (result.errors) return send(res, 400, { errors: result.errors });
 
   return send(res, 200, result.payment);
