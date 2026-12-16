@@ -51,7 +51,7 @@ function home() {
       ? `<span class="badge">판매 중지</span>`
       : `<a class="btn" href="#/reserve/${p.code}">예약하기</a>`;
 
-    return `<div class="card">
+    return `<div class="card product">
       ${img(p)}
       <h3>${esc(p.name)} ${discounted ? '<span class="badge">20% 할인 대상</span>' : ''}</h3>
       <p class="muted">${esc(p.desc)}</p>
@@ -61,7 +61,12 @@ function home() {
     </div>`;
   }).join('');
 
-  return banner + cards
+  const hero = `<section class="hero">
+    <h1>크리스마스 케이크 사전 예약</h1>
+    <p>픽업 날짜와 시간을 고르고, 결제까지 마치면 예약이 확정됩니다.</p>
+  </section>`;
+
+  return hero + banner + cards
     + `<p class="notice">픽업 날짜: ${CONFIG.pickupDates.map(fmtDate).join(', ')} (결정 필요)</p>`;
 }
 
@@ -91,6 +96,11 @@ function reserve(code) {
     <p class="muted">${esc(p.desc)}</p>
     <p class="muted">1인당 구매 한도: ${p.perPerson}개</p>
   </div>
+  <ol class="steps" aria-label="예약 단계">
+    <li class="on">1. 수량·픽업</li>
+    <li>2. 예약자 정보</li>
+    <li>3. 결제</li>
+  </ol>
   <form class="card" id="resv" data-code="${p.code}">
     ${specialBlock}
     <div class="row">
@@ -181,6 +191,7 @@ function payfail(message) {
 function lookup() {
   return `<div class="card">
     <h2>예약 조회</h2>
+    <p class="notice">예약번호는 결제 완료 화면에서 확인할 수 있습니다. 예약할 때 입력한 휴대폰 번호로 조회합니다.</p>
     <form id="lookup">
       <label>예약번호</label><input name="id" required>
       <label>휴대폰 번호</label><input name="phone" required>
