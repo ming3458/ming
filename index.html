@@ -2,21 +2,52 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>아틀리에 드 수아 크리스마스 케이크 사전 예약</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4E9DA">
+  <title>아뜰리에 드 수아 크리스마스 케이크 사전 예약</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <a class="brand" href="#/">아틀리에 드 수아</a>
-    <nav><a href="#/lookup">예약 조회</a><a href="#/admin">관리자</a></nav>
-  </header>
-  <main id="app"></main>
+  <a class="skip-link" href="#app">본문으로 건너뛰기</a>
+  <div class="app">
+    <!-- 상단 바: 화면마다 js/app.js 의 renderTopbar()가 채웁니다. 텍스트 워드마크이며 실제 로고 파일이 정해지면 교체하세요. -->
+    <header class="topbar topbar--home" id="topbar">
+      <a class="wordmark" href="#/" aria-label="아뜰리에 드 수아 홈"><span class="wordmark__ko">아뜰리에 드 수아</span></a>
+    </header>
+    <main id="app" class="view" tabindex="-1"></main>
+    <!-- 사이트 하단: 약관 링크·사업자 정보. 내용은 js/app.js 의 renderChrome() 이 siteFooter()로 채웁니다. -->
+    <footer class="site-footer" id="siteFooter"></footer>
+    <noscript><p style="padding:24px">이 사이트는 JavaScript가 필요합니다.</p></noscript>
+  </div>
+
+  <!-- 하단 고정 영역: 평소에는 탭(nav), 상품 상세·예약 화면에서는 CTA(dock)가 대신 보입니다. -->
+  <div class="dock" id="dock" hidden></div>
+  <div class="dock" id="navdock">
+    <nav class="tabbar bottom-nav" aria-label="주요 메뉴">
+      <a class="tab" href="#/" data-nav="home">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg>
+        <span>홈</span>
+      </a>
+      <a class="tab" href="#/cakes" data-nav="cakes">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 20h14v-7.5H5z"/><path d="M5 15.5c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0"/><path d="M12 12.5V9"/><path d="M12 7.2c-.9-.7-.9-1.8 0-3.2.9 1.4.9 2.5 0 3.2z"/><path d="M3 20h18"/></svg>
+        <span>케이크</span>
+      </a>
+      <a class="tab" href="#/my" data-nav="my">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6"/></svg>
+        <span>마이페이지</span>
+      </a>
+    </nav>
+  </div>
 
   <script src="js/config.js"></script>
   <script src="js/pricing.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/legal.js"></script>
   <script src="js/views.js"></script>
   <!-- 토스페이먼츠 결제창 SDK (v1). 문서로 버전을 한 번 더 확인하세요. -->
   <script src="https://js.tosspayments.com/v1/payment"></script>

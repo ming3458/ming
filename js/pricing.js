@@ -7,6 +7,14 @@ function promoActive(now = Date.now()) {
   return now >= Date.parse(CONFIG.promo.start) && now <= Date.parse(CONFIG.promo.end);
 }
 
+// 12월 한시 판매 캠페인 상태: 'before'(오픈 전) | 'open'(판매 중) | 'closed'(종료)
+// 화면 표시용입니다. 서버(api/)의 주문 접수는 이 값으로 막지 않습니다.
+function campaignState(now = Date.now()) {
+  if (now < Date.parse(CONFIG.campaign.start)) return 'before';
+  if (now > Date.parse(CONFIG.campaign.end)) return 'closed';
+  return 'open';
+}
+
 function priceLine(code, qty, { special = false, now = Date.now() } = {}) {
   const p = product(code);
 
@@ -30,4 +38,4 @@ function priceLine(code, qty, { special = false, now = Date.now() } = {}) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { product, promoActive, priceLine };
+if (typeof module !== 'undefined') module.exports = { product, promoActive, campaignState, priceLine };
